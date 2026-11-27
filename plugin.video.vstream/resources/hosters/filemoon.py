@@ -3,13 +3,9 @@
 from resources.lib.handler.requestHandler import cRequestHandler
 from resources.lib.parser import cParser
 from resources.hosters.hoster import iHoster
-from resources.lib.packer import cPacker
-from resources.lib.comaddon import VSlog
-from urllib.parse import urlencode
 
 import json
 import base64
-import urllib
 
 from Cryptodome.Cipher import AES as PyCryptoAES
 
@@ -65,8 +61,6 @@ class cHoster(iHoster):
 
     def _getMediaLinkForGuest(self):
         api_call = ''
-        oParser = cParser()
-
         url2 = self._url.replace('/e/', '/api/videos/') + '/embed/playback'
         _json = fp(16, 0.6, 0.9)
         _data = json.dumps(_json)
