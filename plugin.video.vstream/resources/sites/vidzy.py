@@ -16,9 +16,11 @@ SITE_DESC = 'Hébergeur direct'
 
 URL_SEARCH_MOVIES = ('', 'showMovies')
 URL_SEARCH_SERIES = ('', 'showSeries')
+# non, pas de recherche par titre URL_SEARCH_ANIMS = ('', 'showSeries')
 
 MOVIE_MOVIE = ('movie', 'showMenuFilms')
 SERIE_SERIES = ('tv', 'showMenuTv')
+ANIM_ANIMS = ('tv', 'showMenuTv')
 SEARCH_MOVIE = 'movie/%s'
 SEARCH_SERIE = 'serie/%s/%d'   #  /serie/{tmdb}/{saison}/{episode}
 
