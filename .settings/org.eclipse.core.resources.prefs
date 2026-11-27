@@ -37,6 +37,7 @@ encoding//plugin.video.vstream/resources/lib/home.py=utf-8
 encoding//plugin.video.vstream/resources/lib/parser.py=utf-8
 encoding//plugin.video.vstream/resources/lib/player.py=utf-8
 encoding//plugin.video.vstream/resources/lib/runscript.py=utf-8
+encoding//plugin.video.vstream/resources/lib/search.py=utf-8
 encoding//plugin.video.vstream/resources/lib/tmdb.py=utf-8
 encoding//plugin.video.vstream/resources/lib/trakt.py=utf-8
 encoding//plugin.video.vstream/resources/lib/update.py=utf-8
