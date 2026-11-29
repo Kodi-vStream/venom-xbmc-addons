@@ -158,8 +158,8 @@
         "livewatch": {
             "label": "livewatch",
             "active": "True",
-            "url": "https://livewatch.icu/",
-            "url_api": "https://livewatch.icu/api/"
+            "url": "https://livewatch.surf/",
+            "url_api": "https://livewatch.surf/api/"
         },
         "movix": {
             "label": "movix",
