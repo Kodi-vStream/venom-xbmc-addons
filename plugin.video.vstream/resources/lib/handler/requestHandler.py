@@ -157,10 +157,13 @@ class cRequestHandler:
         self.addHeaderEntry('Accept-Charset', 'ISO-8859-1,utf-8;q=0.7,*;q=0.7')
 
     def __callRequest(self, jsonDecode=False, paramGet=True):
+        isDnsDone = False
         if self.__enableDNS:
             if socket.getaddrinfo != self.new_getaddrinfo:
                 self.save_getaddrinfo = socket.getaddrinfo
                 socket.getaddrinfo = self.new_getaddrinfo
+            else:
+                isDnsDone = True    # déjà passé avec chgt de DNS
 
         if self.__aParametersLine:
             sParameters = self.__aParametersLine
@@ -237,7 +240,7 @@ class cRequestHandler:
                     dialog().VSerror(error_msg)
                     sContent = ''
 
-            if self.__enableDNS == True:
+            if self.__enableDNS == True and not isDnsDone:
                 return self.__callRequest(jsonDecode)
 
         except RequestException as e:
@@ -253,7 +256,7 @@ class cRequestHandler:
                     self.__enableDNS = True
                 else:
                     error_msg = '%s (%s)' % (addon().VSlang(30470), urlHostName(self.__sUrl))
-            if self.__enableDNS == True:
+            if self.__enableDNS == True and not isDnsDone:
                 return self.__callRequest(jsonDecode)
             elif not error_msg:
                 error_msg = "%s (%s),%s" % (addon().VSlang(30205), e, self.__sUrl)
