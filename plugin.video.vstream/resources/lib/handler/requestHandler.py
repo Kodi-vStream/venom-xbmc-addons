@@ -157,9 +157,13 @@ class cRequestHandler:
         self.addHeaderEntry('Accept-Charset', 'ISO-8859-1,utf-8;q=0.7,*;q=0.7')
 
     def __callRequest(self, jsonDecode=False, paramGet=True):
+        isDnsDone = False
         if self.__enableDNS:
-            self.save_getaddrinfo = socket.getaddrinfo
-            socket.getaddrinfo = self.new_getaddrinfo
+            if socket.getaddrinfo != self.new_getaddrinfo:
+                self.save_getaddrinfo = socket.getaddrinfo
+                socket.getaddrinfo = self.new_getaddrinfo
+            else:
+                isDnsDone = True    # déjà passé avec chgt de DNS
 
         if self.__aParametersLine:
             sParameters = self.__aParametersLine
@@ -221,36 +225,40 @@ class cRequestHandler:
             if 'CERTIFICATE_VERIFY_FAILED' in errorMsg and self.BUG_SSL == False:
                 self.BUG_SSL = True
                 return self.__callRequest(jsonDecode)
+
             # Retry with DNS only if addon is present
-            elif self.__enableDNS == False and ('getaddrinfo failed' in errorMsg or
+            if self.__enableDNS == False and ('getaddrinfo failed' in errorMsg or
                                                  'Failed to establish a new connection' in errorMsg or
                                                  'Failed to resolve' in errorMsg or
                                                  'Timeout' in errorMsg):
-                # Retry with DNS only if addon is present
+                # is DnsPython present ?
                 import xbmcvfs
                 if xbmcvfs.exists('special://home/addons/script.module.dnspython/'):
                     self.__enableDNS = True
-                    return self.__callRequest(jsonDecode)
                 else:
                     error_msg = '%s (%s)' % (addon().VSlang(30470), urlHostName(self.__sUrl))
                     dialog().VSerror(error_msg)
                     sContent = ''
-            else:
-                return ''
+
+            if self.__enableDNS == True and not isDnsDone:
+                return self.__callRequest(jsonDecode)
 
         except RequestException as e:
             if 'CERTIFICATE_VERIFY_FAILED' in str(e) and self.BUG_SSL == False:
                 self.BUG_SSL = True
                 return self.__callRequest(jsonDecode)
-            elif self.__enableDNS == False and 'getaddrinfo failed' in str(e):
+            
+            error_msg = None
+            if self.__enableDNS == False and 'getaddrinfo failed' in str(e):
                 # Retry with DNS only if addon is present
                 import xbmcvfs
                 if xbmcvfs.exists('special://home/addons/script.module.dnspython/'):
                     self.__enableDNS = True
-                    return self.__callRequest(jsonDecode)
                 else:
                     error_msg = '%s (%s)' % (addon().VSlang(30470), urlHostName(self.__sUrl))
-            else:
+            if self.__enableDNS == True and not isDnsDone:
+                return self.__callRequest(jsonDecode)
+            elif not error_msg:
                 error_msg = "%s (%s),%s" % (addon().VSlang(30205), e, self.__sUrl)
 
             dialog().VSerror(error_msg)

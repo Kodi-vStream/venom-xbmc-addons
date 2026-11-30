@@ -10,6 +10,10 @@ Historique des modifications
 - https://github.com/Kodi-vStream/venom-xbmc-addons/commits/Beta
 ==================================================================================
 
+*** 4.3.3 - 30/11/2026 ***
+- Pastebin : Meilleure identification des saisons spéciales (0)
+- LiveWatch : Retour des liens
+
 *** 4.3.2 - 18/11/2026 ***
 - Avancement de lecture/VU : avancement visible dans tous les menus
 - AnimeSama : Retour des liens

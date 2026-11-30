@@ -308,7 +308,7 @@ def showEpisodes():
         numEp = episode['episode_number']
         epID = episode['id']
         sDisplayTitle = episode['name']
-        # sTitle = '%s S%dE%d' % (sMovieTitle, saisonSearch, numEp)
+#        sDisplayTitle = '%s S%dE%d' % (sMovieTitle, saisonSearch, numEp)
         if sTmdbId:
             sUrl = 'resolve?tmdb=%s&type=tv&season=%d&episode=%d&tid=%s' % (sTmdbId, saisonSearch, numEp, epID)
         else:
@@ -345,13 +345,17 @@ def showMovieHosters():
                 continue
             lang = server.get('lang')
 #            sDisplayTitle = '%s [%s] - %s' % (response.get('display', sTitle), lang, host)
-            sDisplayTitle = '%s [%s] - %s' % (sTitle, lang, host)
+            if lang:
+                sDisplayTitle = '%s [%s] - %s' % (sTitle, lang, host)
+            else:
+                sDisplayTitle = '%s - %s' % (sTitle, host)
 
             sUrl = 'wp-json/coflix/v1/play?k=%s&i=%d' % (key, server['i'])
             oOutputParameterHandler.addParameter('siteUrl', sUrl)
             oOutputParameterHandler.addParameter('sThumb', sThumb)
             oOutputParameterHandler.addParameter('sMovieTitle', sTitle)
             oOutputParameterHandler.addParameter('sDesc', sDesc)
+#            oGui.addLink(SITE_IDENTIFIER, 'showHoster', sDisplayTitle, sThumb, sDesc, oOutputParameterHandler)
             oGui.addMisc(SITE_IDENTIFIER, 'showHoster', sDisplayTitle, sThumb, sThumb, sDesc, oOutputParameterHandler)
 
     oGui.setEndOfDirectory()

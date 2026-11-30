@@ -513,8 +513,8 @@ class cGui:
         else:
             videoInfoTag = oListItem.getVideoInfoTag()
             videoInfoTag.setMediaType(data.get('mediatype', ''))
-            videoInfoTag.setSeason(int(data.get('season') or "-1"))
-            videoInfoTag.setEpisode(int(data.get('episode') or "-1"))
+            videoInfoTag.setSeason(int(data.get('season', '-1')))
+            videoInfoTag.setEpisode(int(data.get('episode', '-1')))
             videoInfoTag.setTitle(data.get('title', ""))
             videoInfoTag.setTvShowTitle(data.get('tvshowtitle', ''))
             # oListItem.setInfo(oGuiElement.getType(), data)

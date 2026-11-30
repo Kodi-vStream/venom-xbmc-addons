@@ -116,7 +116,7 @@
             "label": "French-stream",
             "active": "True",
             "site_info": "https://fstream.info/",
-            "url": "https://fs26.lol/"
+            "url": "https://fs012.lol/"
         },
         "french_stream_clone": {
             "label": "French-stream (Clone)",
@@ -158,13 +158,13 @@
         "livewatch": {
             "label": "livewatch",
             "active": "True",
-            "url": "https://livewatch.icu/",
-            "url_api": "https://livewatch.icu/api/"
+            "url": "https://livewatch.surf/",
+            "url_api": "https://livewatch.surf/api/"
         },
         "movix": {
             "label": "movix",
             "active": "True",
-            "url": "https://movix.zip/"
+            "url": "https://movix.free/"
         },
         "mysteriam": {
             "label": "MySteriam",
@@ -200,8 +200,8 @@
             "label": "Purstream",
             "active": "True",
             "site_info": "https://purstream.wiki/",
-            "url_api": "https://api.purstream.sh/api/v1/",
-            "url": "https://purstream.sh/"
+            "url_api": "https://api.purstream.vc/api/v1/",
+            "url": "https://purstream.vc/"
         },
         "radio": {
             "label": "Radio",
@@ -273,12 +273,12 @@
             "active": "True",
             "cloudflare": "False",
             "site_info": "https://www.wiflix-nouvelle-adresse.site/",
-            "url": "https://flemmix.run/"
+            "url": "https://flemmix.co/"
         },
         "witv": {
             "label": "wiTV",
             "active": "True",
-            "url": "https://witv.eu/"
+            "url": "https://witv.channel/"
         },
         "youtitou_com": {
             "label": "YouTitou (Anim\u00e9s)",
