@@ -2772,9 +2772,9 @@ def getHosterList(siteUrl):
     searchTitle = aParams['sTitle'].replace(' | ', ' & ')
 
     # Supporter la numérotation des épisodes/saisons sous la forme 1 ou 01
-    if searchSaison and searchSaison.isdigit():
+    if searchSaison is not None and searchSaison.isdigit():
         searchSaison = int(searchSaison)
-    if searchEpisode and searchEpisode.isdigit():
+    if searchEpisode is not None and searchEpisode.isdigit():
         searchEpisode = int(searchEpisode)
 
     if sRes == UNCLASSIFIED:
@@ -2818,7 +2818,7 @@ def getHosterList(siteUrl):
                     continue
 
             # Filtrage par saison
-            if searchSaison and pbContent.SAISON:
+            if searchSaison is not None and pbContent.SAISON:
                 sSaisons = movie.get(pbContent.SAISON, None)
                 if sSaisons:
                     if sSaisons.isdigit():
@@ -2844,7 +2844,7 @@ def getHosterList(siteUrl):
 
             # Séries
             elif isinstance(links, dict):
-                if searchEpisode:
+                if searchEpisode is not None:
                         for numEpisode, link in links.items():
                             numEpisode = str(numEpisode).replace('E', '')   # E001 -> 001
                             if numEpisode.isdigit():
