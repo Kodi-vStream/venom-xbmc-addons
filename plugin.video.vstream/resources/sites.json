@@ -44,8 +44,8 @@
             "label": "Coflix",
             "active": "True",
             "site_info": "https://coflix.domains/",
-            "url": "https://coflix.ac/",
-            "url_api": "https://coflix.ac/wp-json/coflix/v1/"
+            "url": "https://coflix.red/",
+            "url_api": "https://coflix.red/wp-json/coflix/v1/"
         },
         "cpasmal": {
             "label": "CpasMal",
