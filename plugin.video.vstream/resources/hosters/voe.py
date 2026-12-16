@@ -4,8 +4,13 @@ from resources.lib.parser import cParser
 from resources.hosters.hoster import iHoster
 from resources.lib.comaddon import VSlog
 
+import re
+from urllib.parse import urljoin
+
 #From https://github.com/Gujal00/ResolveURL/blob/master/script.module.resolveurl/lib/resolveurl/plugins/voesx.py
 UA = 'Mozilla/5.0 (Windows NT 6.1; Win64; x64; rv:66.0) Gecko/20100101 Firefox/66.0'
+MAX_REDIRECTS = 5
+VOE_LUT = "['@$','^^','~@','%?','*~','!!','#&']"
 
 class cHoster(iHoster):
 
@@ -27,17 +32,33 @@ class cHoster(iHoster):
         oRequest.addHeaderEntry('User-Agent', UA)
         sHtmlContent = oRequest.request()
 
-        if 'const currentUrl' in sHtmlContent:
-            sPattern = "window\.location\.href\s*=\s*'([^']+)"
+        # redirections de domaine par javascript (la page ne contient alors pas encore les donnees)
+        sPattern = r"""window\.location\.(?:href\s*=\s*|replace\(\s*)['"]([^'"]+)"""
+        for _ in range(MAX_REDIRECTS):
+            if 'application/json' in sHtmlContent:
+                break
             aResult = oParser.parse(sHtmlContent, sPattern)
-            if aResult[0]:
-                url = aResult[1][0]
-                oRequest = cRequestHandler(aResult[1][0])
-                oRequest.addHeaderEntry('User-Agent', UA)
-                sHtmlContent = oRequest.request()
+            if not aResult[0]:
+                break
+            url = urljoin(url, aResult[1][0])
+            oRequest = cRequestHandler(url)
+            oRequest.addHeaderEntry('User-Agent', UA)
+            sHtmlContent = oRequest.request()
+
+        # format actuel : donnees chiffrees dans <script type="application/json">, motifs de remplissage fixes
+        # (re direct : cParser.parse modifie certaines sequences du texte)
+        m = re.search(r'<script type="application/json">\s*\["([^"]+)"\]\s*</script>', sHtmlContent)
+        if m:
+            try:
+                s = voe_decode(m.group(1), VOE_LUT)
+                file = s.get('file') or s.get('source') or s.get('direct_access_url')
+                if file:
+                    api_call = file + '|User-Agent=' + UA
+            except Exception as e:
+                VSlog('voe: format actuel illisible (%s)' % e)
 
         sPattern = 'json">\["([^"]+)"]</script>\s*<script\s*src="([^"]+)'
-        aResult = oParser.parse(sHtmlContent, sPattern)
+        aResult = oParser.parse(sHtmlContent, sPattern) if not api_call else (False, [])
 
         if aResult[0]:
             url2 = self.__getHost(url) + aResult[1][0][1]
