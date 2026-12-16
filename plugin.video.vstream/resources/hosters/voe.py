@@ -57,12 +57,6 @@ class cHoster(iHoster):
             except Exception as e:
                 VSlog('voe: format actuel illisible (%s)' % e)
 
-        # miroirs qui ne sont pas du Voe (ex. voembed.net est un lecteur Vidmoly) : lien dans sources: [{ file: '...' }]
-        if not api_call:
-            m = re.search(r"sources:\s*\[\s*\{\s*file:\s*['\"]([^'\"]+\.(?:m3u8|mp4)[^'\"]*)", sHtmlContent)
-            if m:
-                api_call = m.group(1) + '|User-Agent=' + UA + '&Referer=' + self.__getHost(url) + '/'
-
         sPattern = 'json">\["([^"]+)"]</script>\s*<script\s*src="([^"]+)'
         aResult = oParser.parse(sHtmlContent, sPattern) if not api_call else (False, [])
 
