@@ -17,6 +17,7 @@ class cHoster(iHoster):
 
     def _getMediaLinkForGuest(self):
         oParser = cParser()
+        api_call = None
         
         sBaseUrl = '/'.join(self._url.split('/')[:3]) + '/'
         sOrigin = sBaseUrl.rstrip('/')
