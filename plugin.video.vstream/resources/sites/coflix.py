@@ -18,6 +18,16 @@ SITE_DESC = 'Films et Séries en Streaming VF Complet Qualite HD'
 URL_MAIN = siteManager().getUrlMain(SITE_IDENTIFIER)
 URL_API = siteManager().getDefaultProperty(SITE_IDENTIFIER, 'url_api')
 
+# Cloudflare refuse le User-Agent par defaut de vStream (Firefox 50) : HTTP 403 « Just a moment... », donc pas de JSON.
+# Un navigateur recent passe sans FlareSolverr.
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
+
+
+def newRequest(sUrl):
+    oRequestHandler = cRequestHandler(sUrl)
+    oRequestHandler.addHeaderEntry('User-Agent', UA)
+    return oRequestHandler
+
 MOVIE_MOVIE = (True, 'showMenuMovies')
 MOVIE_NEWS = ('content?types=movies&orderby=date&order=desc&per_page=20&page=', 'showMovies')
 MOVIE_VIEWS = ('movies/top?per_page=20&page=', 'showMovies')
@@ -191,7 +201,7 @@ def showMovies(sSearch = ''):
         params = dict(item.split('=', 1) for item in args)
         mediaType = params.get('types', None)
 
-    oRequestHandler = cRequestHandler(sUrl)
+    oRequestHandler = newRequest(sUrl)
     responses = oRequestHandler.request()
     movies = json.loads(responses)
 
@@ -259,7 +269,7 @@ def showSaisons():
     sDesc = oInputParameterHandler.getValue('sDesc')
     sMovieTitle = oInputParameterHandler.getValue('sMovieTitle')
 
-    oRequestHandler = cRequestHandler(sUrl)
+    oRequestHandler = newRequest(sUrl)
     serie = oRequestHandler.request(True)
     
     if not 'code' in serie:
@@ -293,7 +303,7 @@ def showEpisodes():
     saisonSearch = oInputParameterHandler.getValue('sSaison')
     sMovieTitle = oInputParameterHandler.getValue('sMovieTitle')
 
-    oRequestHandler = cRequestHandler(sUrl)
+    oRequestHandler = newRequest(sUrl)
     episodes = oRequestHandler.request(True)
 
     saisonSearch = int(saisonSearch)
@@ -330,7 +340,7 @@ def showMovieHosters():
     sThumb = oInputParameterHandler.getValue('sThumb')
     sDesc = oInputParameterHandler.getValue('sDesc')
     sTitle = oInputParameterHandler.getValue('sMovieTitle')
-    oRequestHandler = cRequestHandler(sUrl)
+    oRequestHandler = newRequest(sUrl)
     response = oRequestHandler.request(jsonDecode=True)
 
     isOK = response.get('ok', False)
@@ -368,7 +378,7 @@ def showHoster():
     sThumb = oInputParameterHandler.getValue('sThumb')
     sTitle = oInputParameterHandler.getValue('sMovieTitle')
 
-    oRequestHandler = cRequestHandler(sUrl)
+    oRequestHandler = newRequest(sUrl)
     response = oRequestHandler.request(jsonDecode=True)
 
     isOK = response.get('ok', False)
