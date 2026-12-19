@@ -12,8 +12,8 @@
         "animesama": {
             "label": "Anime Sama",
             "active": "True",
-            "url_api": "https://anime-sama.to/api/",
-            "url": "https://anime-sama.to/"
+            "url_api": "https://anime-sama.tv/api/",
+            "url": "https://anime-sama.tv/"
         },
         "animeultime": {
             "label": "Anime Ultime",
@@ -44,8 +44,8 @@
             "label": "Coflix",
             "active": "True",
             "site_info": "https://coflix.domains/",
-            "url": "https://coflix.ac/",
-            "url_api": "https://coflix.ac/wp-json/coflix/v1/"
+            "url": "https://coflix.red/",
+            "url_api": "https://coflix.red/wp-json/coflix/v1/"
         },
         "cpasmal": {
             "label": "CpasMal",
@@ -116,7 +116,7 @@
             "label": "French-stream",
             "active": "True",
             "site_info": "https://fstream.info/",
-            "url": "https://fs012.lol/"
+            "url": "https://fs11.site/"
         },
         "french_stream_clone": {
             "label": "French-stream (Clone)",
@@ -126,7 +126,7 @@
         "frenchanimes": {
             "label": "French Animes",
             "active": "True",
-            "url": "https://french-anime.com/"
+            "url": "https://ww1.french-anime.com/"
         },
         "gum_gum_streaming_com": {
             "label": "Gum-Gum-Streaming",
@@ -200,8 +200,8 @@
             "label": "Purstream",
             "active": "True",
             "site_info": "https://purstream.wiki/",
-            "url_api": "https://api.purstream.vc/api/v1/",
-            "url": "https://purstream.vc/"
+            "url_api": "https://api.purstream.now/api/v1/",
+            "url": "https://purstream.now/"
         },
         "radio": {
             "label": "Radio",
@@ -273,7 +273,7 @@
             "active": "True",
             "cloudflare": "False",
             "site_info": "https://www.wiflix-nouvelle-adresse.site/",
-            "url": "https://flemmix.co/"
+            "url": "https://flemmix.channel/"
         },
         "witv": {
             "label": "wiTV",

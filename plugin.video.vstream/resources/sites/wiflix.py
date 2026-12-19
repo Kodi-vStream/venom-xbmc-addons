@@ -150,7 +150,7 @@ def showGenres():
     oRequestHandler = cRequestHandler(sUrl)
     sHtmlContent = oRequestHandler.request()
     sStart = '</span><b>Films par genre</b></div>'
-    sEnd = '<div class="side-b">'
+    sEnd = '</ul>'
     sHtmlContent = oParser.abParse(sHtmlContent, sStart, sEnd)
 
     sPattern = '<a href="([^"]+)">([^<]+)'
@@ -512,7 +512,59 @@ def showHosters():
     oGui.setEndOfDirectory()
 
 
+def getFkNew(html):
+    identifier = r'([A-Za-z_$][\w$]*)'
+    decode = re.search(
+        r'String\.fromCharCode\(\s*' + identifier + r'\[i\]\s*\^\s*'
+        r'\(\(\(\s*' + identifier + r'\s*\+\s*\(i\s*\*\s*' + identifier +
+        r'\)\s*\)\s*&\s*127\s*\)\s*\)', html)
+    signature = re.search(
+        r'h\s*=\s*\(\s*' + identifier + r'\s*\+\s*' + identifier +
+        r'\s*\)\s*&\s*0x7fffffff\s*;.*?'
+        r'\(h\s*\*\s*' + identifier + r'\)\s*&\s*0x7fffffff.*?'
+        r'\(c\s*%\s*13\)\s*\*\s*' + identifier + r'.*?'
+        r'\(\(p1\s*\^\s*p2\)\s*\+\s*' + identifier + r'\)', html, re.DOTALL)
+    if not decode or not signature:
+        return None, None, None, None
+
+    arrays = re.search(r'\b' + re.escape(decode.group(1)) + r'\s*=\s*' + identifier +
+                       r'\.concat\(\s*' + identifier + r'\s*\)', html)
+    if not arrays:
+        return None, None, None, None
+
+    def number(name):
+        match = re.search(r'\b' + re.escape(name) +
+                          r'\s*=\s*(?:\(\s*(-?\d+)\s*([+\-^])\s*(-?\d+)\s*\)|(-?\d+))', html)
+        if not match:
+            raise ValueError('Missing numeric parameter')
+        if match.group(4) is not None:
+            return int(match.group(4))
+        left, right = int(match.group(1)), int(match.group(3))
+        return {'+': lambda: left + right, '-': lambda: left - right,
+                '^': lambda: left ^ right}[match.group(2)]()
+
+    try:
+        values = []
+        for name in arrays.groups():
+            match = re.search(r'\b' + re.escape(name) + r'\s*=\s*\[([\d,\s]+)\]', html)
+            if not match:
+                return None, None, None, None
+            values.extend(int(value.strip()) for value in match.group(1).split(','))
+        offset, step = number(decode.group(2)), number(decode.group(3))
+        decoded = ''.join(chr(value ^ ((offset + index * step) & 127))
+                          for index, value in enumerate(values))
+        key, _, salt = decoded.partition('|')
+        parameters = (number(signature.group(3)), number(signature.group(4)),
+                      number(signature.group(5)))
+        return key, salt, parameters, number(signature.group(1))
+    except (ValueError, OverflowError):
+        return None, None, None, None
+
+
 def getFk(html):
+    result = getFkNew(html)
+    if result[0] is not None:
+        return result
 #    sHtmlContent = '<script data-cfasync="false">(function(){var _a=[24,73,76,75,16,78,28,75,73,26,30,16,24,24,25,25,84,24,29,30,74,76,25,16,78],_m=40,_in=3020,_mu=435,_d="";for(var i=0;i<_a.length;i++)_d+=String.fromCharCode(_a[i]^_m);var _sp=_d.split("|"),_k=_sp[0],_sl=_sp[1]||"";window._fx_k=_k;var _autoV="",_tr=0,_trTs=0,_ev=["pointerdown","mousedown","touchstart","keydown","click"];for(var j=0;j<_ev.length;j++){window.addEventListener(_ev[j],function(e){if(e&&e.isTrusted){_tr=5;_trTs=Date.now();}},true);}var _bot=false;try{if(navigator.webdriver||window._phantom||window.__nightmare||window.callPhantom||window._selenium||window.__webdriver_evaluate||window.__driver_evaluate||document.__webdriver_script_fn||window.domAutomation||window.domAutomationController)_bot=true;if(/HeadlessChrome|PhantomJS/i.test(navigator.userAgent||""))_bot=true;if(navigator.userAgentData&&navigator.userAgentData.brands){for(var b=0;b<navigator.userAgentData.brands.length;b++){if(/Headless/i.test(navigator.userAgentData.brands[b].brand||""))_bot=true;}}}catch(e){}function _sg(v,k){var s=v+"|"+k+"|"+_sl,h=_in;for(var c=0;c<s.length;c++)h=((h*_mu)+s.charCodeAt(c))&0x7fffffff;if(_bot)h=(h^0x5a5a5a)&0x7fffffff;return("00000000"+h.toString(16)).slice(-8);}var _oOpen=XMLHttpRequest.prototype.open,_oSend=XMLHttpRequest.prototype.send;XMLHttpRequest.prototype.open=function(m,u){this._fxP=(typeof u==="string"&&u.indexOf("ajax_player.php")!==-1);return _oOpen.apply(this,arguments);};XMLHttpRequest.prototype.send=function(body){if(this._fxP&&typeof body==="string"&&body.indexOf("v=")!==-1&&body.indexOf("&s=")===-1){var m=body.match(/(?:^|&)v=([^&]+)/);var vVal=m?decodeURIComponent(m[1]):"";var ok=0;if(!_autoV||_autoV===vVal){_autoV=vVal;ok=1;}else if(_tr>0||(Date.now()-_trTs)<1500){if(_tr>0)_tr--;ok=1;}if(_bot)ok=0;if(body.indexOf("&k=&")!==-1)body=body.replace("&k=&","&k="+encodeURIComponent(_k)+"&");body+="&s="+encodeURIComponent(_sg(vVal,_k))+"&t="+ok;return _oSend.call(this,body);}return _oSend.apply(this,arguments);};})();</script>'
     oParser = cParser()
     html = oParser.abParse(html, '(function(){var _a=', '</script>')
@@ -540,6 +592,15 @@ def getFk(html):
 # Calcul de la signature
 def getFs(_k, _sl, _mu, _in, v):
     s = v + '|' + _k + '|' + _sl
+    if isinstance(_mu, tuple):
+        multiplier, step, increment = _mu
+        encoded = s.encode('utf-16-le', 'surrogatepass')
+        for index in range(0, len(encoded), 2):
+            code = encoded[index] | (encoded[index + 1] << 8)
+            part1 = (_in * multiplier) & 0x7fffffff
+            part2 = (code + ((index // 2 % 13) * step)) & 0x7fffffff
+            _in = ((part1 ^ part2) + increment) & 0x7fffffff
+        return ('00000000' + format(_in, 'x'))[-8:]
     for c in s:
         _in = ((_in * _mu) + ord(c)) & 0x7fffffff
     return ('00000000' + format(_in, 'x'))[-8:]

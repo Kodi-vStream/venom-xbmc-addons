@@ -23,7 +23,6 @@ SITE_NAME = 'Trakt'
 
 URL_API = 'https://api.trakt.tv/'
 API_KEY = '3Sl2Ka4eEBW31-Oupz18SrTwDgGKnkoIl7TY7K9dq-4'
-API_SECRET = 'bb02b2b0267b045590bc25c21dac21b1c47446a62b792091b3275e9c4a943e74'
 API_VERS = '2'
 
 MAXRESULT = addon().getSetting('trakt_number_element')
@@ -84,7 +83,6 @@ class cTrakt:
                     oRequestHandler.addHeaderEntry('Content-Type', 'application/json')
                     oRequestHandler.addHeaderEntry('User-Agent', 'vStream')
                     oRequestHandler.addJSONEntry('client_id', API_KEY)
-                    oRequestHandler.addJSONEntry('client_secret', API_SECRET)
                     oRequestHandler.addJSONEntry('code', sHtmlContent['device_code'])
                     sHtmlContent = oRequestHandler.request(jsonDecode=True)
 
@@ -133,7 +131,6 @@ class cTrakt:
             oRequestHandler.addHeaderEntry('User-Agent', 'vStream')
             oRequestHandler.addJSONEntry('refresh_token', refresh_token)
             oRequestHandler.addJSONEntry('client_id', API_KEY)
-            oRequestHandler.addJSONEntry('client_secret', API_SECRET)
             oRequestHandler.addJSONEntry('grant_type', 'refresh_token')
             sHtmlContent = oRequestHandler.request(jsonDecode=True)
 
@@ -538,7 +535,6 @@ class cTrakt:
         oRequestHandler.addHeaderEntry('trakt-api-version', API_VERS)
         oRequestHandler.addHeaderEntry('Authorization', 'Bearer %s' % self.ADDON.getSetting('bstoken'))
         oRequestHandler.addJSONEntry('client_id', API_KEY)
-        oRequestHandler.addJSONEntry('client_secret', API_SECRET)
         oRequestHandler.addJSONEntry('token', self.ADDON.getSetting('bstoken'))
         sHtmlContent = oRequestHandler.request()
 

@@ -23,11 +23,12 @@ PATH_SITE = 'c/%s/' % util.urlHostName(URL_HOST).split('.')[0]
 
 # pour l'addon
 MOVIE_MOVIE = (True, 'showMenuMovies')
-MOVIE_VIEWS = (URL_MAIN + PATH_SITE + '29/0', 'showMovies')
-MOVIE_LAST = (URL_MAIN, 'showMovies')
-MOVIE_LAST_ID = 'Movies Last'
+MOVIE_VIEWS = (URL_MAIN, 'showMovies')
+MOVIE_VIEWS_ID = 'Films en tendance'
+MOVIE_LAST = (URL_MAIN + PATH_SITE + '29/0', 'showMovies')
+MOVIE_LAST_ID = "À l'affiche"
 MOVIE_NEWS = (URL_MAIN, 'showMovies')
-MOVIE_NEWS_ID = 'Movies News'
+MOVIE_NEWS_ID = 'Explorer le catalogue'
 MOVIE_GENRES = (True, 'showGenres')
 
 DOC_DOCS = (True, 'showMenuDivers')
@@ -49,6 +50,7 @@ def load():
     oGui.addDir(SITE_IDENTIFIER, 'showSearch', addons.VSlang(30076), 'search.png', oOutputParameterHandler)
 
     oOutputParameterHandler.addParameter('siteUrl', MOVIE_VIEWS[0])
+    oOutputParameterHandler.addParameter('sMovieTitle', MOVIE_VIEWS_ID)
     oGui.addDir(SITE_IDENTIFIER, MOVIE_VIEWS[1], addons.VSlang(30102), 'popular.png', oOutputParameterHandler)
     
     oOutputParameterHandler.addParameter('siteUrl', MOVIE_LAST[0])
@@ -156,7 +158,7 @@ def showMovies(sSearch=''):
     # L'url change tres souvent donc faut la retrouver
     oRequestHandler = cRequestHandler(URL_HOST)
     data = oRequestHandler.request()
-    aResult = oParser.parse(data, '<a.+?href *= *["\'](/*[0-9a-zA-Z]+)["\']')  # Compatible avec plusieurs clones
+    aResult = oParser.parse(data, '<a.+?href *= *["\'](\/*[0-9a-zA-Z]+)["\']')  # Compatible avec plusieurs clones pour retrouver l'adresse entiere
     if not aResult[0]:
         return   # Si ca ne marche pas, pas la peine de continuer
     sMainUrl = URL_HOST + aResult[1][0] + '/'
@@ -175,30 +177,22 @@ def showMovies(sSearch=''):
         oRequestHandler.addParameters('searchword', sSearch)
         oRequestHandler.addParameters('Referer', sUrl)
         oRequestHandler.addHeaderEntry('Cookie', 'g=true')
-        sABPattern = '<div class="column24"'
     else:
         sUrl = oInputParameterHandler.getValue('siteUrl')
-
-        if sUrl == URL_MAIN:  # page d'accueil
-            sABPattern = '<div class="column1"'
-        else:
-            sABPattern = '<div class="column20"'
-
         sUrl = sUrl.replace(URL_MAIN, sMainUrl)
         oRequestHandler = cRequestHandler(sUrl)
 
     sTitle = oInputParameterHandler.getValue('sMovieTitle')
     sHtmlContent = oRequestHandler.request()
-    sHtmlContent = oParser.abParse(sHtmlContent, sABPattern, '<div class="column2"')
+    if sTitle:
+        sHtmlContent = oParser.abParse(sHtmlContent, sTitle)
     hasPages = True
-    if sTitle == MOVIE_LAST_ID:
+    if sTitle == MOVIE_VIEWS_ID:
         hasPages = False
-        sPattern = '-card" href="([^"]+)".+?-card-img" src="([^"]+)" alt="([^"]+)".+?film-card-new-badge">.+?"trend-card-date">([^<>]+)<'
-    elif sTitle == MOVIE_NEWS_ID:
+        sPattern = 'class="tp__chiffre".+?<a class="aff" href="([^"]+)".+?<img src="([^"]+)".*?href="[^"]+">([^<]+)<.+?<span>(\d{4})'
+    else:   # populaire
         hasPages = False
-        sPattern = '<a class="trend-card" href="([^"]+)">.+?<img class="trend-card-img" src="([^"]+)" alt="([^"]+)".+?class="trend-card-overlay"></div>        <div class="trend-card-info">.+?trend-card-date">([^<>]+)<'
-    else:
-        sPattern = '<a class="film-card" href="([^"]+)">\s*<img class="film-card-img" src="([^"]+)" alt="([^"]+)".+?"trend-card-date">([^<>]+)<'
+        sPattern = '<a class="aff" href="([^"]+)".+?<img src="([^"]+)".*?href="[^"]+">([^<]+)<.+?<span>(\d{4})'
     aResult = oParser.parse(sHtmlContent, sPattern)
 
     if aResult[0]:
