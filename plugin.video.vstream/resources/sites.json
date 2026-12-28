@@ -116,7 +116,7 @@
             "label": "French-stream",
             "active": "True",
             "site_info": "https://fstream.info/",
-            "url": "https://fs11.site/"
+            "url": "https://fs2.site/"
         },
         "french_stream_clone": {
             "label": "French-stream (Clone)",
@@ -200,8 +200,8 @@
             "label": "Purstream",
             "active": "True",
             "site_info": "https://purstream.wiki/",
-            "url_api": "https://api.purstream.now/api/v1/",
-            "url": "https://purstream.now/"
+            "url_api": "https://api.purstream.bot/api/v1/",
+            "url": "https://purstream.bot/"
         },
         "radio": {
             "label": "Radio",
